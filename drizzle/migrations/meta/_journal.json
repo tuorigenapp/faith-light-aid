@@ -43,6 +43,13 @@
       "when": 1793666726969,
       "tag": "0005_retention_grace_quiz",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796179547154,
+      "tag": "0006_retention_admin_delete_purge",
+      "breakpoints": true
     }
   ]
 }

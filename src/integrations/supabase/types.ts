@@ -2841,6 +2841,10 @@ export type Database = {
           updated_at: string
         }[]
       }
+      purge_retention_older_180: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       resolve_marketing_audience: {
         Args: { p_audience_type: string; p_list_id: string }
         Returns: {

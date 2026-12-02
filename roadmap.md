@@ -136,7 +136,7 @@
 - [x] Quitar emergentes en quiz, monedas, diario, membresía, perfil, historial, árbol, invita y período de gracia (quedan preguntas frecuentes y compartir).
 - [x] Contabilidad completa en el panel con Excel/PDF y gráficos por día/semana/mes/año.
 - [x] Página especial de gracia en membresía con días restantes y renovación con 80%/65%.
-- [ ] Gracia y cancelaciones en panel: gráficos, borrado manual, retención 180 días.
+- [x] Gracia y cancelaciones en panel: gráficos día/semana/mes, picos, PDF, borrado manual, retención 180 días.
 - [ ] Cupones con duración del descuento; IA de remarketing push/email; envío masivo por proveedor externo (necesita cuenta Resend/Brevo).
 - [ ] Reseñas UGC en landing, paywall y carga del onboarding.
 - [x] Crucigrama bíblico de 8 niveles con teclado, ayuda y salida confirmada (desde Juegos).
