@@ -8,6 +8,7 @@ import triedImg from "@/assets/landing/probaste-todo.jpg";
 import familyImg from "@/assets/landing/familia-libre.jpg";
 import { FUNNEL_INTERACTIONS } from "@/lib/funnel-interactions";
 const { healingHeart: eHeartGem, prayer: eCross, brain: eBrain, butterfly: eButterfly } = FUNNEL_INTERACTIONS;
+import { LegalDialog, FaqDialog } from "@/components/info/InfoDialogs";
 import { ReviewsSlider } from "@/components/ReviewsSlider";
 import { LiveActivityToasts } from "@/components/LiveActivityToasts";
 import { InstallAppButton } from "@/components/InstallAppGuide";
@@ -288,10 +289,11 @@ function Landing() {
 
         <footer className="mt-12 border-t border-border pt-6 text-[12.5px] text-muted-foreground">
           <div className="flex flex-wrap gap-x-4 gap-y-2">
-            <a href="/terminos" className="underline-offset-2 hover:underline">Términos</a>
-            <a href="/privacidad" className="underline-offset-2 hover:underline">Privacidad</a>
-            <a href="/reembolsos" className="underline-offset-2 hover:underline">Reembolsos</a>
-            <a href="/disclaimer-ia" className="underline-offset-2 hover:underline">Uso de IA</a>
+            <LegalDialog docKey="terminos" trigger={<button type="button" className="min-h-[44px] underline-offset-2 hover:underline">Términos</button>} />
+            <LegalDialog docKey="privacidad" trigger={<button type="button" className="min-h-[44px] underline-offset-2 hover:underline">Privacidad</button>} />
+            <LegalDialog docKey="reembolsos" trigger={<button type="button" className="min-h-[44px] underline-offset-2 hover:underline">Reembolsos</button>} />
+            <LegalDialog docKey="ia" trigger={<button type="button" className="min-h-[44px] underline-offset-2 hover:underline">Uso de IA</button>} />
+            <FaqDialog trigger={<button type="button" className="min-h-[44px] underline-offset-2 hover:underline">Preguntas frecuentes</button>} />
           </div>
           <p className="mt-3">Soporte: supportorigenapp@gmail.com</p>
           <p className="mt-1">© {new Date().getFullYear()} ORÍGEN. Acompañamiento espiritual, no sustituye atención médica o psicológica.</p>

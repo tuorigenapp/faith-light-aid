@@ -1,5 +1,9 @@
 # Roadmap ORÍGEN
 
+## Dic 3
+- [x] Sonidos de aviso en Perfil, Ayuda y legales en ventanas (Perfil y landing, antes eran enlaces rotos), insignias en Premios.
+- [ ] Pendiente: reseñas con fotos (créditos de imágenes), rediseño del quiz, remarketing automático y duración de cupones, campañas por antigüedad e íconos PNG, 100 flyers (créditos), +100 correos/día (cuenta Resend/Brevo).
+
 ## Marketing del 31 de octubre
 - [x] Corregir la publicación en Vercel (librería de lectura de HTML) y compilar la versión Vercel sin errores.
 - [x] Bandeja de cupones Hotmart: texto, código y enlace por separado; activar/pausar, editar y eliminar; asistente y plantillas usan solo cupones activos.

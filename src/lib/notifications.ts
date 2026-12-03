@@ -1,3 +1,4 @@
+import { playSound } from "@/lib/notification-sounds";
 /** Notificaciones del navegador + recordatorios de inactividad. */
 import { supabase } from "@/integrations/supabase/client";
 import { isTrustedPushEndpoint } from "./push-endpoint";
@@ -163,7 +164,7 @@ export async function showLocalNotification(r: LocalReminder) {
     // @ts-expect-error renotify no está tipado en NotificationOptions estándar del DOM
     options.renotify = false;
     const reg = await navigator.serviceWorker.getRegistration("/sw.js");
-    if (reg) await reg.showNotification(title, options);
+    if (reg) { await reg.showNotification(title, options); playSound(); }
     else new Notification(title, options);
   } catch (e) {
     console.error(e);

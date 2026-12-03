@@ -1,3 +1,4 @@
+import { playSound } from "@/lib/notification-sounds";
 /**
  * Recordatorios motivacionales de ORÍGEN.
  * Se muestran cada 2–3 horas mientras el usuario tiene la app abierta,
@@ -63,6 +64,7 @@ export async function pushReminder(r: Reminder) {
       // @ts-expect-error renotify no está tipado en NotificationOptions estándar del DOM
       options.renotify = false;
       await reg.showNotification(`tuorigen.app · ${r.title}`, options);
+      playSound();
     }
   } catch {
     /* noop */

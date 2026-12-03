@@ -1,3 +1,4 @@
+import { BadgesGrid } from "@/components/premios/BadgesGrid";
 import { ManagedImage } from "@/components/ManagedImage";
 import { wholeHojas } from "@/lib/gems";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -117,6 +118,8 @@ function PremiosOrigen() {
           </div>
           <p className="mt-3 text-[13px] font-semibold">{stagesDone} de {TOTAL_STAGES} etapas · sigue avanzando para que florezca.</p>
         </section>
+
+        <BadgesGrid streak={streak} actions={actions} stagesDone={stagesDone} />
 
         <section className="mt-6 border-b border-border pb-6">
           <div className="mb-4 flex items-center gap-4"><ManagedImage imageKey="imagen:lion" src={lion} alt="León ORÍGEN" loading="lazy" className="mascot-motion h-24 w-24 object-contain" /><div><h2 className="font-display text-[22px] font-bold">Un giro, nuevas posibilidades</h2><p className="mt-1 text-sm text-muted-foreground">Tus premios disponibles están en la ruleta.</p></div></div>
