@@ -50,6 +50,13 @@
       "when": 1796179547154,
       "tag": "0006_retention_admin_delete_purge",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796546689634,
+      "tag": "0007_promo_tenure_segments",
+      "breakpoints": true
     }
   ]
 }

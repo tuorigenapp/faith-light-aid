@@ -216,7 +216,9 @@ export function renderEmailText(c: EmailInput, name: string): string {
 
 export type PushStyle = "text" | "banner" | "discount";
 
-export const PUSH_ICONS: { key: string; label: string; src: string }[] = [
+export type CustomPushIcon = { key: string; label: string; src: string };
+
+export const PUSH_ICONS: CustomPushIcon[] = [
   { key: "logo", label: "Logo ORÍGEN", src: "/icon-192.png" },
   { key: "descuento", label: "Cupón %", src: "/push-icons/descuento.png" },
   { key: "oferta", label: "Oferta relámpago", src: "/push-icons/oferta.png" },
@@ -228,6 +230,7 @@ export const PUSH_ICONS: { key: string; label: string; src: string }[] = [
 ];
 
 export function pushIconSrc(key: string | null | undefined, style: PushStyle): string {
+  if (key && /^https:\/\//i.test(key)) return key;
   const found = PUSH_ICONS.find((i) => i.key === key);
   if (found) return found.src;
   return style === "discount" ? "/push-icons/descuento.png" : "/icon-192.png";
@@ -492,6 +495,8 @@ export type HotmartCoupon = {
   url: string; // enlace de pago de Hotmart con el cupón
   plan: string; // "all" o el nombre de la membresía
   active: boolean;
+  /** Meses con precio promocional; null significa que Hotmart no tiene ese límite configurado aquí. */
+  duration_months?: number | null;
 };
 
 export const COUPON_PLANS: { key: string; label: string }[] = [
@@ -533,14 +538,15 @@ export function applyCoupon<T extends { discount_label: string | null; button_ur
 ): T {
   if (!item.discount_label) return item;
   if (!coupon) return { ...item, discount_label: null, coupon_code: null, button_url: "/membresia" };
-  return { ...item, discount_label: joinDiscount(coupon.text, coupon.code), coupon_code: coupon.code, button_url: coupon.url };
+  return { ...item, discount_label: joinDiscount(coupon.text, coupon.code, coupon.duration_months), coupon_code: coupon.code, button_url: coupon.url };
 }
 
 const CODE_SEP = " · Código ";
 /** Guarda texto + código en un solo campo (máx. 60) y lo separa al dibujar el correo. */
-export function joinDiscount(text: string, code: string): string {
+export function joinDiscount(text: string, code: string, durationMonths?: number | null): string {
   const c = code.trim().toUpperCase();
-  return `${text.trim().slice(0, Math.max(8, 60 - CODE_SEP.length - c.length))}${CODE_SEP}${c}`;
+  const duration = durationMonths && durationMonths > 0 ? ` · ${durationMonths} ${durationMonths === 1 ? "mes" : "meses"}` : "";
+  return `${text.trim().slice(0, Math.max(8, 60 - CODE_SEP.length - c.length - duration.length))}${duration}${CODE_SEP}${c}`;
 }
 export function splitDiscount(label: string | null | undefined): { text: string; code: string | null } {
   if (!label) return { text: "", code: null };

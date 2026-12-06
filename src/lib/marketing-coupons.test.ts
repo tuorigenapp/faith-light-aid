@@ -18,6 +18,14 @@ describe("bandeja de cupones", () => {
     expect(r.button_url).toBe("https://pay.hotmart.com/X?off=abc");
     expect(renderEmailHtml({ subject: "s", content: "c", ...r, button_text: "Usar" }, { name: "Ana" })).toContain("ORIGEN50");
   });
+  it("mantiene la duración real del bono en la pieza de remarketing", () => {
+    const r = applyCoupon({ discount_label: "60% OFF", button_url: "/x" }, c({ duration_months: 3 }));
+    expect(splitDiscount(r.discount_label).text).toBe("50% OFF anual · 3 meses");
+  });
+  it("omite la duración cuando Hotmart no la tiene configurada", () => {
+    const r = applyCoupon({ discount_label: "60% OFF", button_url: "/x" }, c({ duration_months: null }));
+    expect(splitDiscount(r.discount_label).text).toBe("50% OFF anual");
+  });
 });
 
 describe("plantillas", () => {

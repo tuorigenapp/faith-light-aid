@@ -9,6 +9,7 @@ import { ArrowRight, ArrowLeft, Loader2, Lock, User as UserIcon, Heart, DollarSi
 import { awardGems, GEM_REWARDS, HOJA_POINTS } from "@/lib/gems";
 import { cn } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
+import { ReviewsSlider } from "@/components/ReviewsSlider";
 
 import logo from "@/assets/logo-origen.png";
 import portal from "@/assets/onb-portal.png";
@@ -843,7 +844,7 @@ function PickGrid({
 
 function ScreenLoading({ line, progress }: { line: string; progress: number }) {
   return (
-    <div className="pt-10 text-center">
+    <div className="pt-6 text-center">
       <div className="relative mx-auto w-44 h-44 grid place-items-center">
         <div aria-hidden className="absolute inset-0 rounded-full blur-3xl animate-glow"
           style={{ background: "radial-gradient(circle, rgba(124,92,255,0.35), rgba(245,139,203,0.25) 40%, transparent 70%)" }} />
@@ -857,6 +858,8 @@ function ScreenLoading({ line, progress }: { line: string; progress: number }) {
       <div className="mt-5 h-6">
         <p key={line} className="text-[14px] text-muted-foreground animate-in fade-in slide-in-from-bottom-2 duration-500">{line}</p>
       </div>
+      <p className="mx-auto mt-4 max-w-xs text-[14px] leading-relaxed text-muted-foreground">Mientras preparamos tu plan, descubre las situaciones que ORÍGEN te ayuda a trabajar con calma y fe.</p>
+      <div className="-mx-5 text-left"><ReviewsSlider compact /></div>
     </div>
   );
 }

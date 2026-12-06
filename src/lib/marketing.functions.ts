@@ -2,7 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { resolveAudience, dispatchPush, dispatchEmail } from "@/lib/marketing.server";
-import { isValidCouponUrl, type HotmartCoupon } from "@/lib/marketing-render";
+import { isValidCouponUrl, type CustomPushIcon, type HotmartCoupon } from "@/lib/marketing-render";
+import { matchesTenure, type TenureSegment } from "@/lib/tenure";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function assertAdmin(context: { supabase: any; userId: string }) {
@@ -171,7 +172,7 @@ const campaignInput = z.object({
   button_text: z.string().max(80).nullable(),
   button_url: z.string().max(400).nullable(),
   push_style: z.enum(["text", "banner", "discount"]).nullable().optional(),
-  push_icon: z.string().max(40).nullable().optional(),
+  push_icon: z.string().max(800).nullable().optional(),
   discount_label: z.string().max(60).nullable().optional(),
 });
 
@@ -262,6 +263,43 @@ export const refreshTemplates = createServerFn({ method: "POST" })
     return { variants: v };
   });
 
+/* ------------------------ Íconos PNG y antigüedad ------------------------ */
+
+const customIconSchema = z.object({ key: z.string().max(60), label: z.string().max(40), src: z.string().url().max(1000) });
+
+export const getCustomPushIcons = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const row = await supabaseAdmin.from("community_settings").select("value").eq("key", "custom_push_icons").maybeSingle();
+    return { icons: (Array.isArray(row.data?.value) ? row.data.value : []) as CustomPushIcon[] };
+  });
+
+export const saveCustomPushIcons = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ icons: z.array(customIconSchema).max(12) }).parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("community_settings").upsert({ key: "custom_push_icons", value: data.icons, updated_at: new Date().toISOString() });
+    if (error) throw new Error("No pudimos guardar tus íconos.");
+    return { icons: data.icons };
+  });
+
+export const getTenureUsers = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ months: z.union([z.literal(1), z.literal(3), z.literal(6), z.literal(9), z.literal(12)]) }).parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: profiles, error } = await supabaseAdmin.from("profiles").select("id, email, display_name, full_name, created_at").order("created_at", { ascending: false }).limit(5000);
+    if (error) throw new Error("No pudimos cargar las personas de este grupo.");
+    const now = new Date();
+    const users = (profiles ?? []).filter((p: { created_at: string }) => matchesTenure(p.created_at, data.months, now)).map((p: { id: string; email: string | null; display_name: string | null; full_name: string | null; created_at: string }) => ({ id: p.id, email: p.email, name: p.display_name || p.full_name || "Sin nombre", created_at: p.created_at }));
+    return { users, months: data.months as TenureSegment };
+  });
+
 /* --------------------------- Bandeja de cupones --------------------------- */
 
 const couponSchema = z.object({
@@ -275,6 +313,7 @@ const couponSchema = z.object({
     .refine((u) => isValidCouponUrl(u), "El enlace debe empezar con https://"),
   plan: z.string().max(40),
   active: z.boolean(),
+  duration_months: z.number().int().min(1).max(24).nullable().optional(),
 });
 
 /** Lee los cupones (de uso interno del servidor, también para el asistente). */
@@ -298,7 +337,7 @@ export const saveCoupons = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const coupons = data.coupons.map((c) => ({ ...c, code: c.code.toUpperCase() }));
+    const coupons = data.coupons.map((c) => ({ ...c, code: c.code.toUpperCase(), duration_months: c.duration_months ?? null }));
     const { error } = await supabaseAdmin
       .from("community_settings")
       .upsert({ key: "hotmart_coupons", value: coupons, updated_at: new Date().toISOString() });

@@ -1,50 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { Quote, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { COMMUNITY_PORTRAITS } from "@/lib/funnel-visuals";
+import appScreen from "@/assets/screens-v3/dashboard.jpg";
+import { cn } from "@/lib/utils";
 
 type Review = { name: string; place: string; text: string; img: string };
 
 const REVIEWS: Review[] = [
-  {
-    name: "Marisol A.",
-    place: "Guadalajara, MX",
-    text: "Llevaba años repitiendo la misma historia con mi mamá. El diagnóstico me dijo por dónde venía y por primera vez entendí que no era mi culpa.",
-    img: COMMUNITY_PORTRAITS[0] ?? "",
-  },
-  {
-    name: "Jonathan R.",
-    place: "Bogotá, CO",
-    text: "Probé terapia y tres apps. Esta es la única que me dio un paso concreto cada día, de cinco minutos. Llevo 41 días seguidos.",
-    img: COMMUNITY_PORTRAITS[1] ?? "",
-  },
-  {
-    name: "Carla V.",
-    place: "Lima, PE",
-    text: "Lloré con el ejercicio del niño interior. No es contenido general, se siente escrito para lo que yo viví.",
-    img: COMMUNITY_PORTRAITS[2] ?? "",
-  },
-  {
-    name: "Andrés M.",
-    place: "Santo Domingo, RD",
-    text: "Lo que más me sirvió: aprender a decir no sin sentir culpa. Mi esposa lo notó antes que yo.",
-    img: COMMUNITY_PORTRAITS[3] ?? "",
-  },
-  {
-    name: "Paola G.",
-    place: "Monterrey, MX",
-    text: "Busco un momento de oración y reflexión antes de comenzar mi jornada.",
-    img: COMMUNITY_PORTRAITS[4] ?? "",
-  },
-  {
-    name: "Luis Fernando C.",
-    place: "Quito, EC",
-    text: "Respeta mi fe, no me impone nada. Oro con mis palabras y aún así siento acompañamiento real.",
-    img: COMMUNITY_PORTRAITS[5] ?? "",
-  },
+  { name: "Marisol", place: "México", text: "Cuando entiendes qué se repite en tu familia, puedes dejar de culparte y empezar a sanar con Dios.", img: COMMUNITY_PORTRAITS[0] ?? "" },
+  { name: "Jonathan", place: "Colombia", text: "Un paso concreto de cinco minutos puede ser más fácil de sostener que otra lista de consejos generales.", img: COMMUNITY_PORTRAITS[1] ?? "" },
+  { name: "Carla", place: "Perú", text: "Mirar tu historia con calma y oración abre una forma distinta de cuidar lo que sientes.", img: COMMUNITY_PORTRAITS[2] ?? "" },
+  { name: "Andrés", place: "República Dominicana", text: "Poner límites sin culpa también es parte de romper los patrones que aprendiste en casa.", img: COMMUNITY_PORTRAITS[3] ?? "" },
 ];
 
-export function ReviewsSlider() {
+export function ReviewsSlider({ compact = false }: { compact?: boolean }) {
   const railRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
 
@@ -60,53 +30,44 @@ export function ReviewsSlider() {
     return () => rail.removeEventListener("scroll", onScroll);
   }, []);
 
-  return (
-    <section className="mt-12">
-      <h2 className="px-4 font-display text-[26px] font-extrabold leading-tight">
-        Historias con las que puedes identificarte
-      </h2>
+  function go(direction: number) {
+    const rail = railRef.current;
+    const card = rail?.firstElementChild as HTMLElement | null;
+    rail?.scrollBy({ left: direction * ((card?.offsetWidth ?? 280) + 12), behavior: "smooth" });
+  }
 
-      <div
-        ref={railRef}
-        className="mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto touch-pan-x px-4 pb-2 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {REVIEWS.map((r) => (
-          <article
-            key={r.name}
-            className="w-[84%] shrink-0 snap-center rounded-[16px] border border-border bg-card p-5 shadow-soft sm:w-[360px]"
-          >
-            <div className="flex items-center gap-3">
-              <img
-                src={r.img}
-                alt="Retrato humano ilustrativo, generado para ORÍGEN"
-                loading="lazy"
-                width={96}
-                height={96}
-                className="h-12 w-12 shrink-0 rounded-full border-2 border-primary/25 object-cover"
-              />
-              <div className="min-w-0">
-                <p className="truncate text-[14px] font-bold">{r.name}</p>
-                <p className="text-[12px] text-muted-foreground">{r.place}</p>
-              </div>
-              <span className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-[12px] bg-primary/10 text-primary">
-                <Quote className="h-4 w-4" />
-              </span>
+  return (
+    <section className={cn(compact ? "mt-5" : "mt-12")} aria-labelledby="ugc-stories-title">
+      <div className="px-4">
+        <p className="text-[12px] font-bold uppercase tracking-[.16em] text-primary">Tu proceso también puede verse así</p>
+        <h2 id="ugc-stories-title" className={cn("mt-1 font-display font-extrabold leading-tight", compact ? "text-[21px]" : "text-[26px]")}>Historias para reconocerte y volver a tu origen</h2>
+      </div>
+
+      <div ref={railRef} className="mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto touch-pan-x px-4 pb-2 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {REVIEWS.map((r, i) => (
+          <article key={r.name} className="relative aspect-[4/5] w-[78%] max-w-[310px] shrink-0 snap-center overflow-hidden rounded-[24px] bg-foreground shadow-[0_8px_30px_rgba(30,25,20,.12)] sm:w-[290px]">
+            <img src={r.img} alt={`Retrato ilustrativo de ${r.name}`} loading="lazy" width={816} height={816} className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-foreground/95 via-foreground/25 to-transparent" />
+            <span className="absolute left-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-card/90 text-primary shadow-soft" aria-hidden><Play className="ml-0.5 h-4 w-4 fill-current" /></span>
+            <div className="absolute bottom-4 left-4 right-4 text-primary-foreground">
+              <p className="font-display text-[19px] font-bold">{r.name} · {r.place}</p>
+              <p className="mt-2 text-[14px] font-medium leading-snug">{r.text}</p>
+              <span className="mt-3 inline-grid h-10 place-items-center rounded-[12px] bg-cta-green px-4 text-[13px] font-bold text-cta-green-foreground">Descubrir ORÍGEN</span>
             </div>
-            <p className="mt-3 text-[14.5px] leading-relaxed">{r.text}</p>
+            <div className="absolute right-3 top-16 w-[88px] rotate-6 rounded-[14px] border-[3px] border-card bg-card p-1 shadow-xl" aria-hidden>
+              <img src={appScreen} alt="" loading="lazy" className="aspect-[9/16] w-full rounded-[9px] object-cover object-top" />
+            </div>
+            <span className="sr-only">Historia ilustrativa {i + 1} de {REVIEWS.length}</span>
           </article>
         ))}
       </div>
 
-      <div className="mt-3 flex items-center justify-center gap-3">
-        <Button variant="outline" size="icon" aria-label="Historias anteriores" title="Historias anteriores" className="h-11 w-11" onClick={() => railRef.current?.scrollBy({ left: -320, behavior: "smooth" })}><ChevronLeft className="h-5 w-5" /></Button>
-        {REVIEWS.map((r, i) => (
-          <span
-            key={r.name}
-            className={`h-1.5 rounded-full transition-all ${i === index ? "w-5 bg-primary" : "w-1.5 bg-border"}`}
-          />
-        ))}
-        <Button variant="outline" size="icon" aria-label="Más historias" title="Más historias" className="h-11 w-11" onClick={() => railRef.current?.scrollBy({ left: 320, behavior: "smooth" })}><ChevronRight className="h-5 w-5" /></Button>
+      <div className="mt-2 flex items-center justify-center gap-3">
+        <Button variant="outline" size="icon" aria-label="Historias anteriores" className="h-11 w-11" onClick={() => go(-1)}><ChevronLeft className="h-5 w-5" /></Button>
+        <div className="flex items-center gap-1.5">{REVIEWS.map((r, i) => <span key={r.name} className={cn("h-1.5 rounded-full transition-all", i === index ? "w-5 bg-primary" : "w-1.5 bg-border")} />)}</div>
+        <Button variant="outline" size="icon" aria-label="Más historias" className="h-11 w-11" onClick={() => go(1)}><ChevronRight className="h-5 w-5" /></Button>
       </div>
+      <p className="mt-2 px-4 text-center text-[11px] leading-snug text-muted-foreground">Historias y retratos ilustrativos creados con IA; no son testimonios verificados de clientes.</p>
     </section>
   );
 }

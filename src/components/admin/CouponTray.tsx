@@ -8,7 +8,7 @@ import { getCoupons, saveCoupons } from "@/lib/marketing.functions";
 import { COUPON_PLANS, isValidCouponUrl, type HotmartCoupon } from "@/lib/marketing-render";
 import { confirmDeletion } from "@/lib/deletion-confirmation";
 
-const blank = { id: "", text: "", code: "", url: "", plan: "all", active: true };
+const blank: HotmartCoupon = { id: "", text: "", code: "", url: "", plan: "all", active: true, duration_months: null };
 
 export const COUPONS_QUERY_KEY = ["admin-hotmart-coupons"];
 
@@ -80,6 +80,7 @@ export function CouponTray() {
               <p className="text-[12px] text-muted-foreground">
                 <span className="rounded-[6px] bg-primary/10 px-1.5 font-mono font-bold text-primary">{c.code}</span> ·{" "}
                 {COUPON_PLANS.find((p) => p.key === c.plan)?.label ?? c.plan}
+                {c.duration_months ? ` · ${c.duration_months} ${c.duration_months === 1 ? "mes" : "meses"} y luego precio normal` : ""}
               </p>
               <a href={c.url} target="_blank" rel="noreferrer" className="mt-0.5 inline-flex max-w-full items-center gap-1 truncate text-[12px] text-primary underline">
                 <Link2 className="h-3 w-3 shrink-0" /> Probar enlace
@@ -123,6 +124,14 @@ export function CouponTray() {
                 <option key={p.key} value={p.key}>{p.label}</option>
               ))}
             </select>
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-[12px] font-semibold text-muted-foreground">Duración del precio promocional (opcional)</span>
+            <div className="flex items-center gap-2">
+              <input type="number" min={1} max={24} value={form.duration_months ?? ""} onChange={(e) => setForm({ ...form, duration_months: e.target.value ? Math.max(1, Math.min(24, Number(e.target.value))) : null })} placeholder="Sin límite" className={inputCls} />
+              <span className="shrink-0 text-[13px] text-muted-foreground">meses</span>
+            </div>
+            <span className="mt-1 block text-[12px] text-muted-foreground">Ej.: 3. El asistente indicará que después se paga el precio normal. Debe coincidir con Hotmart.</span>
           </label>
           <div className="grid grid-cols-2 gap-2">
             <button onClick={() => { setForm(blank); setOpen(false); }} className="h-12 rounded-[12px] bg-card text-[14px] font-semibold text-muted-foreground">

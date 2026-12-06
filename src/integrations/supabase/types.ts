@@ -2238,6 +2238,7 @@ export type Database = {
           placement: string
           shows_per_day: number
           starts_at: string | null
+          tenure_months: number | null
           title: string
           updated_at: string
         }
@@ -2253,6 +2254,7 @@ export type Database = {
           placement?: string
           shows_per_day?: number
           starts_at?: string | null
+          tenure_months?: number | null
           title?: string
           updated_at?: string
         }
@@ -2267,6 +2269,7 @@ export type Database = {
           placement?: string
           shows_per_day?: number
           starts_at?: string | null
+          tenure_months?: number | null
           title?: string
           updated_at?: string
         }

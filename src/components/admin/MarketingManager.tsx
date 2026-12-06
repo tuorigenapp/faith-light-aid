@@ -38,6 +38,7 @@ import {
   TEMPLATE_CATEGORIES,
   buildPush,
   buildTemplates,
+  pushIconSrc,
   renderEmailHtml,
   type EmailTemplate,
   type PushStyle,
@@ -45,6 +46,7 @@ import {
 } from "@/lib/marketing-render";
 import { confirmDeletion } from "@/lib/deletion-confirmation";
 import { CouponTray, COUPONS_QUERY_KEY } from "@/components/admin/CouponTray";
+import { PushIconPicker } from "@/components/admin/PushIconPicker";
 import { applyCoupon, layoutForTemplate, pickCoupon, type HotmartCoupon } from "@/lib/marketing-render";
 
 type Channel = "email" | "push";
@@ -428,23 +430,7 @@ export function MarketingManager() {
           [usuario] pone el nombre registrado de cada persona (también en el asunto). Las etiquetas de sección se vuelven botón en el correo.
         </p>
 
-        {channel === "push" && (
-          <div className="mt-3">
-            <span className="mb-1 block text-[12px] font-semibold text-muted-foreground">Ícono grande (el logo de ORÍGEN va siempre al lado)</span>
-            <div className="flex flex-wrap gap-2">
-              {PUSH_ICONS.map((i) => (
-                <button
-                  key={i.key}
-                  title={i.label}
-                  onClick={() => setForm((f) => ({ ...f, push_icon: i.key }))}
-                  className={cn("grid h-12 w-12 place-items-center rounded-[12px] border-2 bg-background", form.push_icon === i.key ? "border-primary" : "border-transparent")}
-                >
-                  <img src={i.src} alt={i.label} className="h-9 w-9 object-contain" />
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+        {channel === "push" && <PushIconPicker value={form.push_icon} onChange={(push_icon) => setForm((f) => ({ ...f, push_icon }))} />}
 
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <Field label={channel === "email" ? "Texto del botón verde" : "—"}>
@@ -685,7 +671,7 @@ function History({
           <ul className="mt-2 divide-y divide-border">
             {aiPush.map((c) => (
               <li key={c.id} className="flex items-center gap-2 py-2 text-[13px]">
-                <img src={PUSH_ICONS.find((i) => i.key === c.push_icon)?.src ?? "/icon-192.png"} alt="" className="h-7 w-7 object-contain" />
+                <img src={pushIconSrc(c.push_icon, c.push_style as PushStyle)} alt="" className="h-7 w-7 object-contain" />
                 <span className="min-w-0 flex-1 truncate">{c.subject}</span>
                 <span className="text-muted-foreground">{fmt(c.last_sent_at ?? c.scheduled_at)}</span>
                 <Metric icon={Send} v={c.sent_count} />
