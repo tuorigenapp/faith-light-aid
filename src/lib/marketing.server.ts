@@ -2,6 +2,8 @@ import { logUsage } from "./usage-log.server.ts";
 import { sendPush, type PushSubscriptionRow } from "@/lib/webpush.server";
 import { SECTION_TAGS, SITE, buildPush, firstName, personalize, renderEmailHtml, renderEmailText, layoutForTemplate } from "@/lib/marketing-render";
 
+type LovableSend = typeof import("@lovable.dev/email-js")["sendLovableEmail"];
+
 export type AudienceRow = { user_id: string; email: string | null };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -114,7 +116,23 @@ export async function dispatchPush(
   return { sent, failed };
 }
 
-/** Correo personalizado: nombre real, etiquetas como botones, pie de soporte y lectura registrada. */
+async function sendBrevoCampaign(input: { to: string; subject: string; html: string; text: string; apiKey: string; connectionKey: string }) {
+  const response = await fetch("https://connector-gateway.lovable.dev/brevo/smtp/email", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${input.apiKey}`, "X-Connection-Api-Key": input.connectionKey },
+    body: JSON.stringify({
+      sender: { name: "ORÍGEN", email: "noreply@notify.tuorigen.app" },
+      to: [{ email: input.to }],
+      subject: input.subject,
+      htmlContent: input.html,
+      textContent: input.text,
+    }),
+  });
+  if (!response.ok) return { success: false, error: `Brevo [${response.status}]: ${(await response.text()).slice(0, 400)}` };
+  return { success: true };
+}
+
+/** Correo personalizado. Con Brevo conectado usa ese proveedor; sin él conserva Lovable Emails. */
 export async function dispatchEmail(
   supabaseAdmin: Admin,
   audience: AudienceRow[],
@@ -122,8 +140,10 @@ export async function dispatchEmail(
   opts: { testTo?: string } = {},
 ): Promise<{ sent: number; failed: number; unconfigured: boolean; error?: string }> {
   const apiKey = process.env["LOVABLE_API_KEY"];
+  const brevoKey = process.env["BREVO_API_KEY"];
   if (!apiKey) return { sent: 0, failed: 0, unconfigured: true };
-  const { sendLovableEmail } = await import("@lovable.dev/email-js");
+  const useBrevo = !!brevoKey;
+  const sendLovableEmail = useBrevo ? null : (await import("@lovable.dev/email-js")).sendLovableEmail;
 
   let people = opts.testTo ? audience.slice(0, 1) : audience.filter((a) => !!a.email);
   if (!opts.testTo && people.length) {
@@ -152,25 +172,27 @@ export async function dispatchEmail(
           wrap: (u) => wrapCache.get(u) ?? u,
         },
       );
-      const res = await sendLovableEmail(
-        {
-          to: opts.testTo ?? person.email!,
-          from: "ORÍGEN <noreply@notify.tuorigen.app>",
-          sender_domain: "notify.tuorigen.app",
-          subject: personalize(campaign.subject || "Novedades de ORÍGEN", name),
-          html,
-          text: renderEmailText({ ...campaign, subject: campaign.subject || "" }, name),
-          purpose: "transactional",
-          idempotency_key: `origen-camp-${cid ?? "x"}-${person.user_id}-${opts.testTo ? Date.now() : new Date().toISOString().slice(0, 13)}`,
-        } as Parameters<typeof sendLovableEmail>[0],
-        { apiKey },
-      );
+      const to = opts.testTo ?? person.email!;
+      const subject = personalize(campaign.subject || "Novedades de ORÍGEN", name);
+      const text = renderEmailText({ ...campaign, subject: campaign.subject || "" }, name);
+      const res = useBrevo
+        ? await sendBrevoCampaign({ to, subject, html, text, apiKey, connectionKey: brevoKey! })
+        : await sendLovableEmail!({
+            to,
+            from: "ORÍGEN <noreply@notify.tuorigen.app>",
+            sender_domain: "notify.tuorigen.app",
+            subject,
+            html,
+            text,
+            purpose: "transactional",
+            idempotency_key: `origen-camp-${cid ?? "x"}-${person.user_id}-${opts.testTo ? Date.now() : new Date().toISOString().slice(0, 13)}`,
+          } as Parameters<LovableSend>[0], { apiKey });
       if (res.success) sent += 1;
       else {
         failed += 1;
-        lastError = JSON.stringify(res).slice(0, 200);
+        lastError = "error" in res && typeof res.error === "string" ? res.error : JSON.stringify(res).slice(0, 200);
       }
-      await logUsage({ kind: "email", feature: "campaña", ok: !!res.success });
+      await logUsage({ kind: "email", feature: useBrevo ? "campaña Brevo" : "campaña", ok: !!res.success });
     } catch (e) {
       failed += 1;
       lastError = e instanceof Error ? e.message : "error";

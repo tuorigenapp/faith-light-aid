@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyCoupon, buildTemplates, pickCoupon, renderEmailHtml, splitDiscount, type HotmartCoupon } from "./marketing-render";
+import { aiAudience, applyCoupon, buildTemplates, pickCoupon, renderEmailHtml, splitDiscount, type HotmartCoupon } from "./marketing-render";
 
 const c = (o: Partial<HotmartCoupon>): HotmartCoupon => ({ id: "1", text: "50% OFF anual", code: "ORIGEN50", url: "https://pay.hotmart.com/X?off=abc", plan: "all", active: true, ...o });
 
@@ -25,6 +25,18 @@ describe("bandeja de cupones", () => {
   it("omite la duración cuando Hotmart no la tiene configurada", () => {
     const r = applyCoupon({ discount_label: "60% OFF", button_url: "/x" }, c({ duration_months: null }));
     expect(splitDiscount(r.discount_label).text).toBe("50% OFF anual");
+  });
+});
+
+describe("audiencias del asistente de remarketing", () => {
+  it("alterna compras sin terminar y período de gracia en los 3 correos", () => {
+    expect(aiAudience("remarketing", "email", 0)).toBe("onboarding_incomplete");
+    expect(aiAudience("remarketing", "email", 1)).toBe("grace");
+    expect(aiAudience("remarketing", "email", 2)).toBe("onboarding_incomplete");
+  });
+  it("reserva la cuarta push para quienes tienen 3 días o menos de gracia", () => {
+    expect(aiAudience("remarketing", "push", 3)).toBe("grace_ending");
+    expect(aiAudience("marketing", "push", 3)).toBe("all");
   });
 });
 

@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { COMMUNITY_PORTRAITS } from "@/lib/funnel-visuals";
+import ugcMarisol from "@/assets/reviews/ugc-marisol.jpg";
+import ugcJonathan from "@/assets/reviews/ugc-jonathan.jpg";
+import ugcCarla from "@/assets/reviews/ugc-carla.jpg";
+import ugcAndres from "@/assets/reviews/ugc-andres.jpg";
 import appScreen from "@/assets/screens-v3/dashboard.jpg";
 import { cn } from "@/lib/utils";
 
 type Review = { name: string; place: string; text: string; img: string };
 
 const REVIEWS: Review[] = [
-  { name: "Marisol", place: "México", text: "Cuando entiendes qué se repite en tu familia, puedes dejar de culparte y empezar a sanar con Dios.", img: COMMUNITY_PORTRAITS[0] ?? "" },
-  { name: "Jonathan", place: "Colombia", text: "Un paso concreto de cinco minutos puede ser más fácil de sostener que otra lista de consejos generales.", img: COMMUNITY_PORTRAITS[1] ?? "" },
-  { name: "Carla", place: "Perú", text: "Mirar tu historia con calma y oración abre una forma distinta de cuidar lo que sientes.", img: COMMUNITY_PORTRAITS[2] ?? "" },
-  { name: "Andrés", place: "República Dominicana", text: "Poner límites sin culpa también es parte de romper los patrones que aprendiste en casa.", img: COMMUNITY_PORTRAITS[3] ?? "" },
+  { name: "Marisol", place: "México", text: "Cuando entiendes qué se repite en tu familia, puedes dejar de culparte y empezar a sanar con Dios.", img: ugcMarisol },
+  { name: "Jonathan", place: "Colombia", text: "Un paso concreto de cinco minutos puede ser más fácil de sostener que otra lista de consejos generales.", img: ugcJonathan },
+  { name: "Carla", place: "Perú", text: "Mirar tu historia con calma y oración abre una forma distinta de cuidar lo que sientes.", img: ugcCarla },
+  { name: "Andrés", place: "República Dominicana", text: "Poner límites sin culpa también es parte de romper los patrones que aprendiste en casa.", img: ugcAndres },
 ];
 
 export function ReviewsSlider({ compact = false }: { compact?: boolean }) {

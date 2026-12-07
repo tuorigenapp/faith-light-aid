@@ -441,6 +441,14 @@ export function buildTemplates(variants: Record<string, number> = {}): EmailTemp
 export const AI_EMAIL_SLOTS_UTC = [13, 18, 23];
 /** Horas (UTC) de push automáticos: cada 2 horas de 8 am a 10 pm (Santo Domingo). */
 export const AI_PUSH_SLOTS_UTC = [12, 14, 16, 18, 20, 22, 0, 2];
+/** Remarketing: mañana, mediodía, tarde y noche en Santo Domingo. */
+export const AI_REMARKETING_PUSH_SLOTS_UTC = [13, 16, 20, 23];
+
+export function aiAudience(mode: "marketing" | "remarketing", channel: "email" | "push", slot: number): string {
+  if (mode === "marketing") return "all";
+  if (channel === "email") return slot === 1 ? "grace" : "onboarding_incomplete";
+  return slot === 3 ? "grace_ending" : slot % 2 === 1 ? "grace" : "inactive";
+}
 
 /** Elige plantilla según mes, franja y modo, sin repetir en el día. */
 export function pickAiTemplate(date: Date, slot: number, mode: "marketing" | "remarketing", templates: EmailTemplate[]): EmailTemplate {

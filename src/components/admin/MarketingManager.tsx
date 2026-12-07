@@ -84,6 +84,9 @@ const AUDIENCES: { value: string; label: string; remarketing?: boolean }[] = [
   { value: "non_buyers", label: "Plan Explorador (aún no compran)" },
   { value: "active", label: "Activos esta semana" },
   { value: "inactive", label: "Sin entrar en 14 días" },
+  { value: "onboarding_incomplete", label: "Registro o compra sin terminar", remarketing: true },
+  { value: "grace", label: "Período de gracia activo", remarketing: true },
+  { value: "grace_ending", label: "Gracia termina en 3 días o menos", remarketing: true },
   { value: "opened", label: "Abrieron una campaña", remarketing: true },
   { value: "not_opened", label: "No abrieron una campaña", remarketing: true },
   { value: "clicked", label: "Hicieron clic en una campaña", remarketing: true },
@@ -286,8 +289,9 @@ export function MarketingManager() {
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-[17px] font-bold">Asistente de marketing 24/7</h2>
             <p className="text-[13px] text-muted-foreground">
-              Encendido, elige plantilla según la fecha y la temporada: 3 correos al día (9 am, 2 pm, 7 pm) y una notificación cada 2 horas
-              (8 am a 10 pm). Todo queda en el historial con su vista previa.
+              {settings.mode === "remarketing"
+                ? "Automatización para remarketing: 3 correos al día y 4 push (mañana, mediodía, tarde y noche) para compras sin terminar y período de gracia. En los últimos 3 días de gracia envía el recordatorio con tus cupones activos."
+                : "Encendido, elige plantilla según la fecha y la temporada: 3 correos al día (9 am, 2 pm, 7 pm) y una notificación cada 2 horas (8 am a 10 pm). Todo queda en el historial con su vista previa."}
             </p>
           </div>
         </div>

@@ -146,6 +146,5 @@ export function PromoManager() {
         ))}
       </div>
     </div>
-    </div>
   );
 }
