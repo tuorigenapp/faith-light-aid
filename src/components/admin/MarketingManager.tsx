@@ -279,7 +279,7 @@ export function MarketingManager() {
   const sentCampaigns = list.filter((c) => c.sent_count > 0 || c.status === "sent");
 
   return (
-    <section className="mt-4 grid gap-4">
+    <section className="mt-4 grid min-w-0 grid-cols-1 gap-4">
       {/* Asistente 24/7 */}
       <div className="rounded-[16px] border border-border/60 bg-card p-4 shadow-soft">
         <div className="flex items-start gap-3">
