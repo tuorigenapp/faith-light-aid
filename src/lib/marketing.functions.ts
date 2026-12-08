@@ -174,6 +174,7 @@ const campaignInput = z.object({
   push_style: z.enum(["text", "banner", "discount"]).nullable().optional(),
   push_icon: z.string().max(800).nullable().optional(),
   discount_label: z.string().max(60).nullable().optional(),
+  template_id: z.string().max(40).nullable().optional(),
 });
 
 /** Correo de prueba al buzón indicado, con tu nombre real y el pie completo. */

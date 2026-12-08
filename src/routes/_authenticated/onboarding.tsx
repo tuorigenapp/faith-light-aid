@@ -301,8 +301,6 @@ function Onboarding() {
         style={{ background: "radial-gradient(circle, rgba(245,139,203,0.14), transparent 65%)" }} />
 
 
-      <SocialProof />
-
       <div className="relative z-10 mx-auto w-full max-w-[420px] px-5 pt-8 pb-14 min-h-dvh flex flex-col">
         {step > 1 && step < 9 && (
           <div className="mb-6">

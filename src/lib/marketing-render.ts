@@ -116,6 +116,8 @@ export type EmailInput = {
   layout?: EmailLayout | null;
   /** Código de cupón real de la bandeja (se muestra aparte del texto del descuento). */
   coupon_code?: string | null;
+  /** La imagen ya contiene todo el diseño; no repetir titular, texto ni CTA debajo. */
+  full_flyer?: boolean;
 };
 
 export type EmailLayout = "seasonal" | "festive" | "steps" | "coupon" | "gift" | "news" | "return";
@@ -186,6 +188,7 @@ export function renderEmailHtml(
     : "";
   const extra = c.layout ? layoutBlock(c.layout, accent) : "";
   const cta = c.button_text ? buttonHtml(c.button_text, wrap(target), "green") : "";
+  const fullFlyer = !!(c.full_flyer && img);
   const unsub = opts.unsubscribeUrl ?? `${SITE}/perfil`;
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>${escapeHtml(personalize(c.subject, opts.name))}</title></head>
 <body style="margin:0;padding:0;background:#f4f1f8">
@@ -193,7 +196,7 @@ export function renderEmailHtml(
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:18px;overflow:hidden">
 <tr><td style="background:${accent};background-image:linear-gradient(135deg,${accent},#4b2fb8);padding:16px 20px;text-align:center;font:800 18px Georgia,serif;letter-spacing:4px;color:#ffffff">ORÍGEN<div style="font:400 11px Arial,sans-serif;letter-spacing:1.5px;opacity:.85;margin-top:2px">Sana tu origen de la mano de Dios</div></td></tr>
 ${img ? `<tr><td>${img}</td></tr>` : ""}
-<tr><td style="padding:26px 24px 8px">${kicker}${headline}${coupon}${renderEmailBody(c.content, opts.name, wrap)}${extra}${cta}</td></tr>
+${fullFlyer ? "" : `<tr><td style="padding:26px 24px 8px">${kicker}${headline}${coupon}${renderEmailBody(c.content, opts.name, wrap)}${extra}${cta}</td></tr>`}
 <tr><td style="padding:18px 24px 24px;border-top:1px solid #eee;text-align:center;font:12px/1.6 Arial,sans-serif;color:#9a94a6">
 ¿Tienes alguna duda o inquietud? Escríbenos a <a href="mailto:${SUPPORT_EMAIL}" style="color:#7b7488">${SUPPORT_EMAIL}</a><br/>
 Recibes este correo porque tienes una cuenta en tuorigen.app.<br/>
@@ -281,6 +284,7 @@ export type EmailTemplate = {
   accent: string;
   layout: EmailLayout;
   variant: number;
+  full_flyer?: boolean;
 };
 
 export const CATEGORY_LAYOUT: Record<TemplateCategory, EmailLayout> = {
@@ -422,7 +426,8 @@ export function buildTemplates(variants: Record<string, number> = {}): EmailTemp
         subject: subj,
         headline: topic.title,
         content: body,
-        image_url: `/email/${topic.image}.jpg`,
+        image_url: `/email/flyers/${id}.webp`,
+        full_flyer: true,
         button_text: topic.cta,
         button_url: topic.url,
         discount_label: topic.discount ?? null,

@@ -165,7 +165,7 @@ export async function dispatchEmail(
     }
     try {
       const html = renderEmailHtml(
-        { ...campaign, subject: campaign.subject || "Novedades de ORÍGEN", layout: layoutForTemplate(campaign.template_id) },
+        { ...campaign, subject: campaign.subject || "Novedades de ORÍGEN", layout: layoutForTemplate(campaign.template_id), full_flyer: !!campaign.template_id },
         {
           name,
           pixelUrl: cid ? await trackUrl("open", cid, person.user_id) : undefined,

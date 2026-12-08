@@ -2,7 +2,13 @@
 
 ## Dic 3
 - [x] Sonidos de aviso en Perfil, Ayuda y legales en ventanas (Perfil y landing, antes eran enlaces rotos), insignias en Premios.
-- [ ] Pendiente: reseñas con fotos (créditos de imágenes), rediseño del quiz, remarketing automático y duración de cupones, campañas por antigüedad e íconos PNG, 100 flyers (créditos), +100 correos/día (cuenta Resend/Brevo).
+- [x] Slider UGC vertical con cuatro fotos hiperrealistas y transparencia de historias ilustrativas en landing, paywall y carga.
+- [x] Quiz inmersivo rediseñado con PNG 3D, progreso, mensajes de aliento y cierre con X.
+- [x] Duración opcional de cupones en meses, incluida en las piezas de remarketing; 9 pruebas de cupones.
+- [x] Campañas emergentes por antigüedad 1/3/6/9/12 meses con listado de personas, pausa, reactivación y eliminación.
+- [x] Íconos PNG propios para push, guardados para reutilizar; remarketing de registro/compra y gracia, con aviso a 3 días.
+- [ ] 100 flyers verticales completos: 11 recuperados y guardados; continuar desde estaciones-12.
+- [ ] Envío en granel con Brevo: integración preparada como alternativa; falta conectar la cuenta de la usuaria.
 
 ## Marketing del 31 de octubre
 - [x] Corregir la publicación en Vercel (librería de lectura de HTML) y compilar la versión Vercel sin errores.

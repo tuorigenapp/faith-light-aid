@@ -11,7 +11,7 @@ export function FreePlansSection() {
   const [cad, setCad] = useState<Cadence>("annual");
   const per = CADENCES.find((c) => c.id === cad)!;
   return (
-    <section className="mx-auto mt-12 max-w-5xl" aria-labelledby="free-plans-title">
+    <section id="planes" className="mx-auto mt-12 max-w-5xl scroll-mt-24" aria-labelledby="free-plans-title">
       <p className="text-center text-[12px] font-bold uppercase tracking-widest text-primary">Elige cómo caminar</p>
       <h2 id="free-plans-title" className="mt-1 text-center font-display text-[26px] font-extrabold leading-tight sm:text-[32px]">Pruébalo gratis en el plan que va contigo</h2>
       <div role="tablist" aria-label="Forma de pago" className="mx-auto mt-5 grid max-w-sm grid-cols-3 gap-1 rounded-[12px] bg-muted p-1">

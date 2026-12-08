@@ -47,6 +47,12 @@ describe("plantillas", () => {
     const titles = all.map((t) => t.headline).join("|");
     for (const f of ["Día de Reyes", "Día del Trabajador", "Día del Niño"]) expect(titles).toContain(f);
   });
+  it("un flyer completo no duplica su titular y contenido debajo de la imagen", () => {
+    const html = renderEmailHtml({ subject: "Navidad", headline: "Navidad: el regalo de la paz", content: "Texto que no debe repetirse", image_url: "/email/flyers/fechas-15.webp", button_text: "Regalar ORÍGEN", button_url: "/invita", full_flyer: true }, { name: "Ana" });
+    expect(html).not.toContain("Texto que no debe repetirse");
+    expect(html).not.toContain("Regalar ORÍGEN");
+    expect(html).toContain("Dejar de recibir estos mensajes");
+  });
   it("solo usan colores de la paleta ORÍGEN", () => {
     const palette = ["#6d4aff", "#4b2fb8", "#7a3fa0", "#16a34a", "#a77b2c"];
     for (const t of buildTemplates()) expect(palette).toContain(t.accent);

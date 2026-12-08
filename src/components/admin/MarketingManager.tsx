@@ -169,6 +169,7 @@ export function MarketingManager() {
       push_style: form.push_style,
       push_icon: form.push_icon,
       discount_label: form.discount_label.trim() || null,
+      template_id: form.template_id || null,
     };
   }
 
@@ -608,12 +609,8 @@ function TemplateLibrary({
             onClick={() => onPick(t)}
             className={cn("overflow-hidden rounded-[14px] border-2 bg-background text-left transition active:scale-[.97]", selected === t.id ? "border-primary" : "border-transparent")}
           >
-            <div className="relative aspect-[3/4]">
-              <img src={t.image_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-              <div className="absolute inset-x-0 bottom-0 p-2" style={{ background: `linear-gradient(transparent, ${t.accent})` }}>
-                <p className="line-clamp-2 font-display text-[13px] font-bold leading-tight text-primary-foreground">{t.headline}</p>
-                {t.discount_label && <span className="mt-1 inline-block rounded-[8px] bg-card px-1.5 text-[11px] font-bold text-foreground">{t.discount_label}</span>}
-              </div>
+            <div className="relative aspect-[3/4] bg-muted">
+              <img src={t.image_url} alt={`Flyer: ${t.headline}`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
             </div>
             <p className="line-clamp-2 p-2 text-[12px] text-muted-foreground">{t.subject}</p>
           </button>
@@ -686,9 +683,9 @@ function History({
         </details>
       )}
 
-      <ul className="mt-3 grid gap-2">
+      <ul className="mt-3 grid min-w-0 grid-cols-1 gap-2">
         {manual.map((c) => (
-          <li key={c.id} className="rounded-[12px] border border-border/60 p-3">
+          <li key={c.id} className="min-w-0 rounded-[12px] border border-border/60 p-3">
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[14px] font-semibold">
@@ -752,6 +749,7 @@ function PreviewModal({ preview, onClose }: { preview: { channel: Channel; data:
                   discount_label: f.discount_label || null,
                   accent: f.accent,
                   layout: layoutForTemplate(f.template_id),
+                  full_flyer: !!f.template_id,
                 },
                 { name },
               )}

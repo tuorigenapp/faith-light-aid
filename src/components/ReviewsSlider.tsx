@@ -33,6 +33,13 @@ export function ReviewsSlider({ compact = false }: { compact?: boolean }) {
     return () => rail.removeEventListener("scroll", onScroll);
   }, []);
 
+  function openPlans(event: React.MouseEvent<HTMLAnchorElement>) {
+    const plans = document.getElementById("planes");
+    if (!plans) return;
+    event.preventDefault();
+    plans.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function go(direction: number) {
     const rail = railRef.current;
     const card = rail?.firstElementChild as HTMLElement | null;
@@ -55,7 +62,7 @@ export function ReviewsSlider({ compact = false }: { compact?: boolean }) {
             <div className="absolute bottom-4 left-4 right-4 text-primary-foreground">
               <p className="font-display text-[19px] font-bold">{r.name} · {r.place}</p>
               <p className="mt-2 text-[14px] font-medium leading-snug">{r.text}</p>
-              <span className="mt-3 inline-grid h-10 place-items-center rounded-[12px] bg-cta-green px-4 text-[13px] font-bold text-cta-green-foreground">Descubrir ORÍGEN</span>
+              <a href="/empezar#planes" onClick={openPlans} className="mt-3 inline-grid h-10 place-items-center rounded-[12px] bg-cta-green px-4 text-[13px] font-bold text-cta-green-foreground">Descubrir ORÍGEN</a>
             </div>
             <div className="absolute right-3 top-16 w-[88px] rotate-6 rounded-[14px] border-[3px] border-card bg-card p-1 shadow-xl" aria-hidden>
               <img src={appScreen} alt="" loading="lazy" className="aspect-[9/16] w-full rounded-[9px] object-cover object-top" />
