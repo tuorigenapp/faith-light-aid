@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { aiAudience, applyCoupon, buildTemplates, pickCoupon, renderEmailHtml, splitDiscount, type HotmartCoupon } from "./marketing-render";
 
@@ -46,6 +47,11 @@ describe("plantillas", () => {
     expect(all).toHaveLength(100);
     const titles = all.map((t) => t.headline).join("|");
     for (const f of ["Día de Reyes", "Día del Trabajador", "Día del Niño"]) expect(titles).toContain(f);
+  });
+  it("cada una de las 100 plantillas tiene su propio archivo de imagen", () => {
+    const missing = buildTemplates().map((t) => t.image_url).filter((url) => !url || !existsSync(`public${url}`));
+    expect(missing).toEqual([]);
+    expect(new Set(buildTemplates().map((t) => t.image_url)).size).toBe(100);
   });
   it("un flyer completo no duplica su titular y contenido debajo de la imagen", () => {
     const html = renderEmailHtml({ subject: "Navidad", headline: "Navidad: el regalo de la paz", content: "Texto que no debe repetirse", image_url: "/email/flyers/fechas-15.webp", button_text: "Regalar ORÍGEN", button_url: "/invita", full_flyer: true }, { name: "Ana" });

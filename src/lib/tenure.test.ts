@@ -20,6 +20,10 @@ describe("campañas por antigüedad", () => {
     expect(matchesTenure("2020-01-01T00:00:00.000Z", 12, now)).toBe(true);
     expect(matchesTenure("2026-01-01T00:00:00.000Z", 12, now)).toBe(false);
   });
+  it("ajusta correctamente las cuentas creadas a fin de mes", () => {
+    expect(tenureRange(1, new Date("2026-03-31T12:00:00.000Z")).newestCreatedAt).toBe("2026-02-28T12:00:00.000Z");
+    expect(tenureRange(12, new Date("2028-02-29T12:00:00.000Z")).newestCreatedAt).toBe("2027-02-28T12:00:00.000Z");
+  });
   it("sin segmento llega a todos y conserva el rango UTC", () => {
     expect(matchesTenure("2026-12-06T12:00:00.000Z", null, now)).toBe(true);
     expect(tenureRange(12, now)).toEqual({ newestCreatedAt: "2025-12-06T12:00:00.000Z", oldestCreatedAt: null });
